@@ -756,6 +756,34 @@ def admin_update_user(user_id):
     db.session.commit()
     return jsonify({'message': 'User updated successfully'}), 200
 
+@api.route('/admin/users/<user_id>', methods=['DELETE'])
+@jwt_required()
+def admin_delete_user(user_id):
+    claims = get_jwt()
+    if claims.get('role') != UserRole.ADMIN.name:
+        return jsonify({'error': 'Unauthorized.'}), 403
+
+    current_user_id = get_jwt_identity()
+    if str(current_user_id) == str(user_id):
+        return jsonify({'error': 'Cannot delete your own admin account.'}), 400
+
+    user = User.query.get(user_id)
+    if not user:
+        return jsonify({'error': 'User not found.'}), 404
+
+    # Detach or remove related records to avoid foreign-key constraint errors
+    Delivery.query.filter_by(volunteer_id=user_id).update({'volunteer_id': None})
+    Delivery.query.filter_by(ngo_id=user_id).update({'ngo_id': None})
+
+    donor_donations = Donation.query.filter_by(donor_id=user_id).all()
+    for d in donor_donations:
+        Delivery.query.filter_by(donation_id=d.id).delete()
+        db.session.delete(d)
+
+    db.session.delete(user)
+    db.session.commit()
+    return jsonify({'message': 'User deleted successfully'}), 200
+
 # --- CONTACT & SUPPORT INQUIRIES ---
 
 @api.route('/contact', methods=['POST'])

@@ -101,6 +101,17 @@ export default function AdminDashboard() {
     setShowUserModal(true);
   };
 
+  const handleDeleteUser = async (user) => {
+    if (!window.confirm(`Are you sure you want to delete user "${user.name}" (${user.email})? This cannot be undone.`)) return;
+    try {
+      const config = { headers: { Authorization: `Bearer ${token}` } };
+      await axios.delete(`/api/v1/admin/users/${user.id}`, config);
+      fetchData();
+    } catch (err) {
+      alert(err.response?.data?.error || 'Failed to delete user.');
+    }
+  };
+
   if (!stats) return <div className="p-8 text-center animate-pulse text-gray-500">Loading Secure Admin Data...</div>;
 
   return (
@@ -265,13 +276,24 @@ export default function AdminDashboard() {
                         {new Date(u.created_at).toLocaleDateString()}
                       </td>
                       <td className="py-5 px-2 text-right">
-                        <button 
-                          onClick={() => openEditModal(u)}
-                          className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                          title="Edit User"
-                        >
-                          <Edit2 className="w-5 h-5" />
-                        </button>
+                        <div className="inline-flex items-center space-x-1">
+                          <button 
+                            onClick={() => openEditModal(u)}
+                            className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors"
+                            title="Edit User"
+                          >
+                            <Edit2 className="w-5 h-5" />
+                          </button>
+                          {u.role !== 'ADMIN' && (
+                            <button
+                              onClick={() => handleDeleteUser(u)}
+                              className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                              title="Delete User"
+                            >
+                              <Trash2 className="w-5 h-5" />
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}
