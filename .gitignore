@@ -1,0 +1,26 @@
+# Python / Backend
+backend/venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+backend/instance/
+backend/redis/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+backend/.env
+.env
+
+# Node / Frontend
+frontend/node_modules/
+node_modules/
+frontend/dist/
+dist/
+.DS_Store
+*.local
+
+# Keys & Secrets
+*.pem
+*.key

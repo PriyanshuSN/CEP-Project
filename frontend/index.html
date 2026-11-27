@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Food Rescue Connect</title>
+    <meta name="description" content="Connect surplus food from restaurants and donors with local NGOs, food banks, and volunteer delivery riders to eliminate food waste and fight hunger in your community." />
+    <meta name="keywords" content="food rescue, surplus food donation, NGO food connect, volunteer food delivery, food waste management, donate food" />
+    <meta name="author" content="Food Rescue Connect" />
+    <meta name="robots" content="index, follow" />
+    <meta name="google-site-verification" content="google93f42017e378d4ec" />
+    
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://foodrescueconnect.duckdns.org/" />
+    <meta property="og:title" content="Food Rescue Connect | Surplus Food Redistribution Platform" />
+    <meta property="og:description" content="Real-time platform connecting food donors, NGOs, and volunteer riders to rescue edible surplus food." />
+    <meta property="og:image" content="https://foodrescueconnect.duckdns.org/bg-food-donation.jpg" />
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://foodrescueconnect.duckdns.org/" />
+    <meta property="twitter:title" content="Food Rescue Connect" />
+    <meta property="twitter:description" content="Real-time platform connecting food donors, NGOs, and volunteer riders to rescue edible surplus food." />
+    <meta property="twitter:image" content="https://foodrescueconnect.duckdns.org/bg-food-donation.jpg" />
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script>
+      if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+        document.documentElement.style.backgroundColor = '#0f172a'; // slate-900
+      } else {
+        document.documentElement.classList.remove('dark');
+        document.documentElement.style.backgroundColor = '#f9fafb'; // gray-50
+      }
+    </script>
+    
+    <style>
+      /* Hide the top Google Translate toolbar */
+      .skiptranslate iframe {
+        display: none !important;
+      }
+      body {
+        top: 0 !important;
+      }
+      /* Hide Google Branding completely */
+      .goog-te-gadget {
+        font-size: 0px !important;
+        color: transparent !important;
+        display: flex;
+        align-items: center;
+      }
+      .goog-te-gadget .goog-te-combo {
+        margin: 0 !important;
+        padding: 6px 10px;
+        border-radius: 8px;
+        border: 1px solid rgba(156, 163, 175, 0.4);
+        background-color: white;
+        color: #1f2937; /* Fix text being transparent in light mode */
+        font-size: 14px !important;
+        font-weight: 600;
+        outline: none;
+        cursor: pointer;
+      }
+      .goog-te-gadget .goog-te-combo option {
+        color: #1f2937;
+        background-color: white;
+      }
+      .dark .goog-te-gadget .goog-te-combo {
+        color: white;
+        background-color: rgba(30, 41, 59, 1);
+        border: 1px solid rgba(255,255,255,0.2);
+      }
+      .dark .goog-te-gadget .goog-te-combo option {
+        background-color: #1e293b;
+        color: white;
+      }
+      .goog-logo-link {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

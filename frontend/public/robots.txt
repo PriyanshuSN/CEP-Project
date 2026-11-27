@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+Allow: /login
+Allow: /register
+Allow: /forgot-password
+Allow: /help
+Allow: /contact
+Allow: /privacy
+
+# Disallow authenticated dashboard paths from public crawling
+Disallow: /donor
+Disallow: /volunteer
+Disallow: /ngo
+Disallow: /admin
+Disallow: /receipt/
+Disallow: /api/
+
+Sitemap: https://foodrescueconnect.duckdns.org/sitemap.xml
