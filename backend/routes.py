@@ -90,13 +90,36 @@ def login():
     )
     return jsonify({'access_token': access_token, 'role': user.role.name, 'user_id': user.id}), 200
 
-@api.route('/auth/me', methods=['GET'])
+@api.route('/auth/me', methods=['GET', 'PUT', 'PATCH'])
 @jwt_required()
-def get_current_user_profile():
+def handle_current_user_profile():
     current_user_id = get_jwt_identity()
     user = User.query.get(current_user_id)
     if not user:
         return jsonify({'error': 'User not found'}), 404
+
+    if request.method in ('PUT', 'PATCH'):
+        data = request.get_json(silent=True) or {}
+        if 'address' in data:
+            addr = (data.get('address') or '').strip()
+            user.address = addr if addr else None
+
+        if 'lat' in data and 'lng' in data:
+            lat_val = data.get('lat')
+            lng_val = data.get('lng')
+            if lat_val is not None and lng_val is not None:
+                try:
+                    lat_f = float(lat_val)
+                    lng_f = float(lng_val)
+                    if not (-90 <= lat_f <= 90 and -180 <= lng_f <= 180):
+                        return jsonify({'error': 'Coordinates out of valid range.'}), 400
+                    user.lat = lat_f
+                    user.lng = lng_f
+                except (ValueError, TypeError):
+                    return jsonify({'error': 'Invalid coordinates format.'}), 400
+
+        db.session.commit()
+
     return jsonify({
         'id': user.id,
         'name': user.name,

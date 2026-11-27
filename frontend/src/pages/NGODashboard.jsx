@@ -1,7 +1,8 @@
-import { Package, CheckCircle, MapPin, Navigation as NavIcon, Building2, X } from 'lucide-react';
+import { Package, CheckCircle, MapPin, Navigation as NavIcon, Building2, X, Edit3 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import DeliveryStepper from '../components/DeliveryStepper';
+import UpdateAddressModal from '../components/UpdateAddressModal';
 import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import { sendNotification, requestNotificationPermission } from '../utils/notifications';
@@ -53,6 +54,7 @@ export default function NGODashboard() {
   const [availableDonations, setAvailableDonations] = useState([]);
   const [historyData, setHistoryData] = useState({ history: [], total_received: 0, total_deliveries: 0 });
   const [ngoProfile, setNgoProfile] = useState(null);
+  const [showAddressModal, setShowAddressModal] = useState(false);
 
   // Acceptance Modal State
   const [selectedDonation, setSelectedDonation] = useState(null);
@@ -189,12 +191,26 @@ export default function NGODashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700 flex justify-between items-center">
+      <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-2xl font-black text-gray-900 dark:text-white">NGO Dashboard</h1>
           <p className="text-gray-500 dark:text-gray-400 mt-1">Track incoming deliveries and claim surplus food rescues</p>
+          <div className="flex items-center flex-wrap gap-2 mt-2">
+            <span className="text-xs text-gray-600 dark:text-gray-300 flex items-center bg-gray-100 dark:bg-slate-700 px-2.5 py-1 rounded-md">
+              <MapPin className="w-3.5 h-3.5 mr-1 text-green-600 shrink-0" />
+              {ngoProfile?.address ? ngoProfile.address : 'No permanent address saved'}
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowAddressModal(true)}
+              className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center"
+            >
+              <Edit3 className="w-3.5 h-3.5 mr-1" />
+              {ngoProfile?.address ? 'Change Address' : 'Add Address'}
+            </button>
+          </div>
         </div>
-        <div className="flex space-x-2">
+        <div className="flex space-x-2 shrink-0">
           <span className="bg-green-100 text-green-700 text-sm font-bold px-4 py-2 rounded-lg flex items-center">
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse mr-2"></span>
             Receiving Active
@@ -451,6 +467,17 @@ export default function NGODashboard() {
           </div>
         </div>
       )}
+      <UpdateAddressModal
+        isOpen={showAddressModal}
+        onClose={() => setShowAddressModal(false)}
+        currentProfile={ngoProfile}
+        onUpdated={(updated) => {
+          setNgoProfile(updated);
+          if (updated.lat && updated.lng) {
+            setCustomPosition({ lat: parseFloat(updated.lat), lng: parseFloat(updated.lng) });
+          }
+        }}
+      />
     </div>
   );
 }

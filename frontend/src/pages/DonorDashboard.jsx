@@ -1,8 +1,9 @@
 import { useState, useEffect, useMemo } from 'react';
-import { PlusCircle, Clock, CheckCircle, XCircle, FileText, MapPin, Navigation as NavIcon } from 'lucide-react';
+import { PlusCircle, Clock, CheckCircle, XCircle, FileText, MapPin, Navigation as NavIcon, Edit3 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import DeliveryStepper from '../components/DeliveryStepper';
+import UpdateAddressModal from '../components/UpdateAddressModal';
 import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import { sendNotification, requestNotificationPermission } from '../utils/notifications';
@@ -60,8 +61,28 @@ export default function DonorDashboard() {
   const [totalRescued, setTotalRescued] = useState(0);
   const [pickupPosition, setPickupPosition] = useState({ lat: 18.5204, lng: 73.8567 });
   const [locating, setLocating] = useState(false);
+  const [donorProfile, setDonorProfile] = useState(null);
+  const [showAddressModal, setShowAddressModal] = useState(false);
 
   const [activeTab, setActiveTab] = useState('active');
+
+  const fetchProfile = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const res = await axios.get('/api/v1/auth/me', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setDonorProfile(res.data);
+      if (res.data.lat && res.data.lng) {
+        setPickupPosition({
+          lat: parseFloat(res.data.lat),
+          lng: parseFloat(res.data.lng)
+        });
+      }
+    } catch (err) {
+      console.warn("Could not load donor profile:", err);
+    }
+  };
 
   const fetchMyDonations = async () => {
     try {
@@ -130,6 +151,7 @@ export default function DonorDashboard() {
 
   useEffect(() => {
     requestNotificationPermission();
+    fetchProfile();
     fetchMyDonations();
     const interval = setInterval(fetchMyDonations, 10000); // Auto-refresh every 10 seconds
     return () => clearInterval(interval);
@@ -198,15 +220,29 @@ export default function DonorDashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700 flex justify-between items-center">
+      <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-2xl font-black text-gray-900 dark:text-white">Donor Dashboard</h1>
           <p className="text-gray-500 dark:text-gray-400 mt-1">Manage your surplus food donations</p>
+          <div className="flex items-center flex-wrap gap-2 mt-2">
+            <span className="text-xs text-gray-600 dark:text-gray-300 flex items-center bg-gray-100 dark:bg-slate-700 px-2.5 py-1 rounded-md">
+              <MapPin className="w-3.5 h-3.5 mr-1 text-green-600 shrink-0" />
+              {donorProfile?.address ? donorProfile.address : 'No default pickup address saved'}
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowAddressModal(true)}
+              className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center"
+            >
+              <Edit3 className="w-3.5 h-3.5 mr-1" />
+              {donorProfile?.address ? 'Change Address' : 'Add Address'}
+            </button>
+          </div>
         </div>
         <button 
           onClick={() => setShowModal(true)}
           title="Create a new food donation"
-          className="flex items-center space-x-2 bg-green-600 text-white px-5 py-2.5 rounded-lg font-bold hover:bg-green-700 transition-colors"
+          className="flex items-center space-x-2 bg-green-600 text-white px-5 py-2.5 rounded-lg font-bold hover:bg-green-700 transition-colors shrink-0"
         >
           <PlusCircle className="w-5 h-5" />
           <span>New Donation</span>
@@ -379,6 +415,17 @@ export default function DonorDashboard() {
           </div>
         </div>
       )}
+      <UpdateAddressModal
+        isOpen={showAddressModal}
+        onClose={() => setShowAddressModal(false)}
+        currentProfile={donorProfile}
+        onUpdated={(updated) => {
+          setDonorProfile(updated);
+          if (updated.lat && updated.lng) {
+            setPickupPosition({ lat: parseFloat(updated.lat), lng: parseFloat(updated.lng) });
+          }
+        }}
+      />
     </div>
   );
 }
