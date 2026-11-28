@@ -1,41 +1,24 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { LogOut, UserCircle, HeartHandshake } from 'lucide-react';
-import { useEffect } from 'react';
+import { LogOut, UserCircle, HeartHandshake, Globe } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import LiquidGlass from './LiquidGlass';
+import { applyLanguage, getSavedLanguage } from '../utils/translator';
 
 export default function Navigation() {
   const navigate = useNavigate();
   // We'll mock the auth role for now. Later this will come from context/localStorage
   const role = localStorage.getItem('role') || 'GUEST';
+  const [lang, setLang] = useState(getSavedLanguage);
 
   useEffect(() => {
-    const addGoogleTranslateScript = () => {
-      // Avoid loading multiple times
-      if (document.getElementById('google-translate-script')) {
-        return;
-      }
-      
-      window.googleTranslateElementInit = () => {
-        if (window.google && window.google.translate) {
-          // Clear any existing instances to prevent duplicates on re-render
-          document.getElementById('google_translate_element').innerHTML = '';
-          new window.google.translate.TranslateElement({
-            pageLanguage: 'en',
-            includedLanguages: 'en,hi,mr',
-            layout: window.google.translate.TranslateElement.InlineLayout.HORIZONTAL
-          }, 'google_translate_element');
-        }
-      };
+    applyLanguage(lang);
+  }, [lang]);
 
-      const script = document.createElement('script');
-      script.id = 'google-translate-script';
-      script.src = '//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
-      script.async = true;
-      document.body.appendChild(script);
-    };
-
-    addGoogleTranslateScript();
-  }, []);
+  const handleLanguageChange = (e) => {
+    const next = e.target.value;
+    setLang(next);
+    applyLanguage(next);
+  };
 
   const handleLogout = () => {
     localStorage.removeItem('token');
@@ -55,7 +38,19 @@ export default function Navigation() {
             </Link>
           </div>
           <div className="flex items-center space-x-4">
-            <div id="google_translate_element" className="mr-2 sm:mr-4"></div>
+            <div className="notranslate flex items-center space-x-1.5 bg-gray-100 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 mr-1 sm:mr-2">
+              <Globe className="w-4 h-4 text-green-600 dark:text-green-400 shrink-0" />
+              <select
+                aria-label="Select Language"
+                value={lang}
+                onChange={handleLanguageChange}
+                className="bg-transparent text-xs sm:text-sm font-bold text-gray-800 dark:text-gray-200 focus:outline-none cursor-pointer"
+              >
+                <option value="en" className="dark:bg-slate-800">English</option>
+                <option value="hi" className="dark:bg-slate-800">हिंदी (Simple)</option>
+                <option value="mr" className="dark:bg-slate-800">मराठी (सोपे)</option>
+              </select>
+            </div>
             <div className="hidden md:flex items-center space-x-4 mr-2">
               <Link to="/help" className="text-sm font-bold text-gray-700 dark:text-gray-300 hover:text-green-600 dark:hover:text-green-400">Help</Link>
               <Link to="/contact" className="text-sm font-bold text-gray-700 dark:text-gray-300 hover:text-green-600 dark:hover:text-green-400">Contact</Link>
